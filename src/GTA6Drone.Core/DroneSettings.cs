@@ -11,13 +11,16 @@ public sealed record DroneSettings
     public float MaxTiltDegrees { get; init; } = 28f;
     public float MaxAltitude { get; init; } = 120f;
     public float MinAltitude { get; init; } = 0f;
+    public float BatteryLifeSeconds { get; init; } = 1200f;
+    public float SignalRangeMeters { get; init; } = 300f;
 
     public void Validate()
     {
         if (MaxSpeed <= 0 || Acceleration <= 0 || Drag < 0 ||
             VerticalAcceleration <= 0 || YawDegreesPerSecond <= 0 ||
             MaxTiltDegrees <= 0 || MaxTiltDegrees >= 90 ||
-            MaxAltitude <= MinAltitude)
+            MaxAltitude <= MinAltitude ||
+            BatteryLifeSeconds <= 0 || SignalRangeMeters <= 0)
         {
             throw new ArgumentOutOfRangeException(nameof(DroneSettings),
                 "Drone settings must contain positive, physically usable limits.");
