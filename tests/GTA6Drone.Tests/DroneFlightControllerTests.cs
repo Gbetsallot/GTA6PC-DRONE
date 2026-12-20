@@ -17,6 +17,26 @@ public sealed class DroneFlightControllerTests
         Assert.Equal(Vector3.Zero, controller.State.Velocity);
         Assert.Equal(100f, controller.State.BatteryPercent);
         Assert.Equal(100f, controller.State.SignalStrengthPercent);
+        Assert.False(controller.State.IsReturning);
+    }
+
+    [Fact]
+    public void WeakSignal_EnablesAutomaticReturnAndOverridesPilotDirection()
+    {
+        var controller = new DroneFlightController(new DroneSettings
+        {
+            SignalRangeMeters = 10f,
+            AutoReturnSignalPercent = 80f,
+            Acceleration = 100f,
+            Drag = 0f
+        });
+        controller.Launch(Vector3.Zero);
+
+        controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.2f);
+        var returningState = controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.05f);
+
+        Assert.True(returningState.IsReturning);
+        Assert.True(returningState.Velocity.Y < 0f);
     }
 
     [Fact]
@@ -25,7 +45,7 @@ public sealed class DroneFlightControllerTests
         var controller = new DroneFlightController(new DroneSettings { BatteryLifeSeconds = 100f });
         controller.Launch(Vector3.Zero);
 
-        var state = controller.Update(default, 10f / 100f);
+        var state = controller.Update(default, 0.1f);
 
         Assert.True(state.BatteryPercent < 100f);
         Assert.Equal(99.9f, state.BatteryPercent, 3);
@@ -104,6 +124,7 @@ public sealed class DroneFlightControllerTests
         Assert.False(controller.State.IsFlying);
         Assert.Equal(0f, controller.State.Position.Z);
         Assert.Equal(Vector3.Zero, controller.State.Velocity);
+        Assert.False(controller.State.IsReturning);
     }
 
     [Fact]
