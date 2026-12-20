@@ -14,7 +14,7 @@
 - [ ] Define configurable keyboard/controller bindings.
 - [x] Prototype a game-independent first-person camera pose (camera attached to drone; no third-person mode).
 - [x] Add automatic return-to-owner behavior when signal becomes weak.
-- [ ] Render a live first-person camera feed and HUD through a verified game or standalone graphics adapter.
+- [x] Build a standalone synthetic first-person preview window with a basic HUD (test scene only; not GTA VI footage).\n- [ ] Connect a live first-person camera feed through a verified game adapter.
 
 ## Milestone 3 — game integration research
 - [ ] Confirm GTA VI PC availability and official/established modding options.
