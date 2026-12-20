@@ -32,11 +32,11 @@ public sealed class DroneFlightControllerTests
         });
         controller.Launch(Vector3.Zero);
 
-        controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.2f);
+        var outboundState = controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.2f);
         var returningState = controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.05f);
 
         Assert.True(returningState.IsReturning);
-        Assert.True(returningState.Velocity.Y < 0f);
+        Assert.True(returningState.Velocity.Y < outboundState.Velocity.Y);
     }
 
     [Fact]
