@@ -1,4 +1,4 @@
-name: Build
+name: Build and Test
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
     branches: [main]
 
 jobs:
-  build:
+  build-and-test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -18,3 +18,5 @@ jobs:
           dotnet-version: 8.0.x
       - name: Build core
         run: dotnet build src/GTA6Drone.Core/GTA6Drone.Core.csproj --configuration Release
+      - name: Run unit tests
+        run: dotnet test tests/GTA6Drone.Tests/GTA6Drone.Tests.csproj --configuration Release
