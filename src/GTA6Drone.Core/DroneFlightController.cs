@@ -65,10 +65,6 @@ public sealed class DroneFlightController
         _batteryPercent = MathF.Max(0f,
             _batteryPercent - (100f / _settings.BatteryLifeSeconds) * deltaSeconds);
 
-        var distanceFromOwner = Vector3.Distance(_position, _ownerPosition);
-        _signalStrengthPercent = Math.Clamp(
-            100f * (1f - distanceFromOwner / _settings.SignalRangeMeters), 0f, 100f);
-
         var input = rawInput.Clamped();
         _yawDegrees = WrapDegrees(_yawDegrees + input.Yaw * _settings.YawDegreesPerSecond * deltaSeconds);
 
@@ -111,6 +107,10 @@ public sealed class DroneFlightController
             _position.Z = _settings.MaxAltitude;
             _velocity.Z = MathF.Min(0f, _velocity.Z);
         }
+
+        var distanceFromOwner = Vector3.Distance(_position, _ownerPosition);
+        _signalStrengthPercent = Math.Clamp(
+            100f * (1f - distanceFromOwner / _settings.SignalRangeMeters), 0f, 100f);
 
         return State;
     }
