@@ -26,7 +26,6 @@ while (true)
     var takeoffPressed = (gamepad.Buttons & GamepadButtons.South) != 0;
     var landPressed = (gamepad.Buttons & GamepadButtons.East) != 0;
 
-    // React only when a button is first pressed, not on every polling cycle.
     if (takeoffPressed && !wasTakeoffPressed && !drone.State.IsFlying)
         drone.Launch(Vector3.Zero);
 
@@ -37,16 +36,17 @@ while (true)
     wasLandPressed = landPressed;
 
     var input = GamepadInputMapper.Map(gamepad);
-    var droneState = drone.Update(input, 0.05f);
+    var state = drone.Update(input, 0.05f);
 
     Console.WriteLine(
-        $"{controllerName} | {(droneState.IsFlying ? "FLYING" : "LANDED")} | " +
+        $"{controllerName} | {(state.IsFlying ? "FLYING" : "LANDED")} | " +
+        $"Battery: {state.BatteryPercent,5:F1}% | Signal: {state.SignalStrengthPercent,5:F1}% | " +
         $"Input: pitch={input.Pitch,5:F2} roll={input.Roll,5:F2} " +
         $"yaw={input.Yaw,5:F2} throttle={input.Throttle,5:F2} | " +
-        $"Drone: X={droneState.Position.X,7:F2} Y={droneState.Position.Y,7:F2} " +
-        $"Altitude={droneState.Position.Z,6:F2}m " +
-        $"Speed={droneState.Velocity.Length(),6:F2}m/s " +
-        $"Heading={droneState.YawDegrees,6:F1}°");
+        $"Drone: X={state.Position.X,7:F2} Y={state.Position.Y,7:F2} " +
+        $"Altitude={state.Position.Z,6:F2}m " +
+        $"Speed={state.Velocity.Length(),6:F2}m/s " +
+        $"Heading={state.YawDegrees,6:F1}°");
 
     await Task.Delay(50);
 }
