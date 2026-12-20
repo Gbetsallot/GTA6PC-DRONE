@@ -39,7 +39,7 @@ while (true)
     var state = drone.Update(input, 0.05f);
 
     Console.WriteLine(
-        $"{controllerName} | {(state.IsFlying ? "FLYING" : "LANDED")} | " +
+        $"{controllerName} | {(state.IsReturning ? "RETURNING TO OWNER" : state.IsFlying ? "FLYING" : "LANDED")} | " +
         $"Battery: {state.BatteryPercent,5:F1}% | Signal: {state.SignalStrengthPercent,5:F1}% | " +
         $"Input: pitch={input.Pitch,5:F2} roll={input.Roll,5:F2} " +
         $"yaw={input.Yaw,5:F2} throttle={input.Throttle,5:F2} | " +
