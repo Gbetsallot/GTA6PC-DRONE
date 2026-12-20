@@ -54,7 +54,7 @@ try
         var state = drone.Update(GamepadInputMapper.Map(gamepad), 1f / 60f);
         var camera = DroneFirstPersonCamera.CreateView(state);
 
-        DrawPreview(renderer, camera, state, hasController, controllerName);
+        DrawPreview(camera, state, hasController, controllerName);
         SDL.RenderPresent(renderer);
         SDL.Delay(16);
     }
@@ -66,12 +66,12 @@ finally
     SDL.Quit();
 }
 
-static void DrawPreview(IntPtr renderer, DroneCameraView camera, DroneState state, bool hasController, string controllerName)
+void DrawPreview(DroneCameraView camera, DroneState state, bool hasController, string controllerName)
 {
     const float centerX = width / 2f;
     const float centerY = height / 2f;
 
-    SetColor(renderer, 72, 145, 205);
+    SetColor( 72, 145, 205);
     SDL.RenderClear(renderer);
 
     var pitchOffset = Math.Clamp(camera.PitchDegrees, -45f, 45f) * 3.2f;
@@ -79,7 +79,7 @@ static void DrawPreview(IntPtr renderer, DroneCameraView camera, DroneState stat
     var rollRadians = camera.RollDegrees * MathF.PI / 180f;
 
     SetColor(renderer, 42, 75, 66);
-    DrawRotatedLine(renderer, centerX, horizonY, 0, height, rollRadians);
+    DrawRotatedLine( centerX, horizonY, 0, height, rollRadians);
     DrawRotatedLine(renderer, centerX, horizonY, width, height, rollRadians);
 
     SetColor(renderer, 190, 205, 185);
@@ -115,7 +115,7 @@ static void DrawPreview(IntPtr renderer, DroneCameraView camera, DroneState stat
     SDL.RenderDebugText(renderer, 18, height - 28, "A / CROSS: TAKE OFF     B / CIRCLE: LAND     CLOSE WINDOW: EXIT");
 }
 
-static void DrawRotatedLine(IntPtr renderer, float x1, float y1, float x2, float y2, float radians)
+void DrawRotatedLine(float x1, float y1, float x2, float y2, float radians)
 {
     const float cx = width / 2f;
     const float cy = height / 2f;
@@ -134,5 +134,5 @@ static void DrawRotatedLine(IntPtr renderer, float x1, float y1, float x2, float
         cy + bx * sin + by * cos);
 }
 
-static void SetColor(IntPtr renderer, byte r, byte g, byte b) =>
+void SetColor(byte r, byte g, byte b) =>
     SDL.SetRenderDrawColor(renderer, r, g, b, 255);
