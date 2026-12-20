@@ -78,36 +78,36 @@ void DrawPreview(DroneCameraView camera, DroneState state, bool hasController, s
     var horizonY = centerY + pitchOffset;
     var rollRadians = camera.RollDegrees * MathF.PI / 180f;
 
-    SetColor(renderer, 42, 75, 66);
+    SetColor( 42, 75, 66);
     DrawRotatedLine( centerX, horizonY, 0, height, rollRadians);
-    DrawRotatedLine(renderer, centerX, horizonY, width, height, rollRadians);
+    DrawRotatedLine( centerX, horizonY, width, height, rollRadians);
 
-    SetColor(renderer, 190, 205, 185);
-    DrawRotatedLine(renderer, centerX - 300, horizonY, centerX + 300, horizonY, rollRadians);
+    SetColor( 190, 205, 185);
+    DrawRotatedLine( centerX - 300, horizonY, centerX + 300, horizonY, rollRadians);
 
     // Perspective ground grid: a simple synthetic environment to test camera orientation.
-    SetColor(renderer, 95, 135, 112);
+    SetColor( 95, 135, 112);
     for (var i = -6; i <= 6; i++)
     {
         var bottomX = centerX + i * 95f;
-        DrawRotatedLine(renderer, centerX, horizonY + 3, bottomX, height, rollRadians);
+        DrawRotatedLine( centerX, horizonY + 3, bottomX, height, rollRadians);
     }
 
     for (var i = 1; i <= 9; i++)
     {
         var t = i / 10f;
         var y = horizonY + (height - horizonY) * t * t;
-        DrawRotatedLine(renderer, 0, y, width, y, rollRadians);
+        DrawRotatedLine( 0, y, width, y, rollRadians);
     }
 
     // Fixed reticle and minimal first-person HUD.
-    SetColor(renderer, 245, 245, 235);
+    SetColor( 245, 245, 235);
     SDL.RenderLine(renderer, centerX - 18, centerY, centerX - 5, centerY);
     SDL.RenderLine(renderer, centerX + 5, centerY, centerX + 18, centerY);
     SDL.RenderLine(renderer, centerX, centerY - 18, centerX, centerY - 5);
     SDL.RenderLine(renderer, centerX, centerY + 5, centerX, centerY + 18);
 
-    SetColor(renderer, 12, 22, 30);
+    SetColor( 12, 22, 30);
     SDL.RenderDebugText(renderer, 18, 18, "SYNTHETIC FIRST-PERSON CAMERA PREVIEW - NOT GTA VI FOOTAGE");
     SDL.RenderDebugText(renderer, 18, 42, $"CAMERA: {(camera.IsActive ? "ACTIVE" : "INACTIVE")}   CONTROLLER: {(hasController ? controllerName : "NOT CONNECTED")}");
     SDL.RenderDebugText(renderer, 18, 66, $"ALT: {state.Position.Z:F1}m   HEADING: {camera.YawDegrees:F1}   PITCH: {camera.PitchDegrees:F1}   ROLL: {camera.RollDegrees:F1}");
