@@ -12,8 +12,9 @@
 
 ## Milestone 2 — controls and presentation
 - [ ] Define configurable keyboard/controller bindings.
-- [ ] Prototype a camera/HUD interface independent of the game.
+- [x] Prototype a game-independent first-person camera pose (camera attached to drone; no third-person mode).
 - [x] Add automatic return-to-owner behavior when signal becomes weak.
+- [ ] Render a live first-person camera feed and HUD through a verified game or standalone graphics adapter.
 
 ## Milestone 3 — game integration research
 - [ ] Confirm GTA VI PC availability and official/established modding options.
