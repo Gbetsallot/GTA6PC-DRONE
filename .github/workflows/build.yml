@@ -20,5 +20,7 @@ jobs:
         run: dotnet build src/GTA6Drone.Core/GTA6Drone.Core.csproj --configuration Release
       - name: Build controller diagnostic
         run: dotnet build tools/GTA6Drone.ControllerTest/GTA6Drone.ControllerTest.csproj --configuration Release
-      - name: Build first-person camera preview\n        run: dotnet build tools/GTA6Drone.CameraPreview/GTA6Drone.CameraPreview.csproj --configuration Release\n      - name: Run unit tests
+      - name: Build first-person camera preview
+        run: dotnet build tools/GTA6Drone.CameraPreview/GTA6Drone.CameraPreview.csproj --configuration Release
+      - name: Run unit tests
         run: dotnet test tests/GTA6Drone.Tests/GTA6Drone.Tests.csproj --configuration Release
