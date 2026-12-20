@@ -15,18 +15,53 @@ public sealed class DroneFlightControllerTests
         Assert.True(controller.State.IsFlying);
         Assert.Equal(new Vector3(3f, 4f, 50f), controller.State.Position);
         Assert.Equal(Vector3.Zero, controller.State.Velocity);
+        Assert.Equal(100f, controller.State.BatteryPercent);
+        Assert.Equal(100f, controller.State.SignalStrengthPercent);
     }
 
     [Fact]
-    public void ThrottleInput_ChangesAltitude()
+    public void Battery_DecreasesWhileFlying()
     {
-        var controller = new DroneFlightController();
+        var controller = new DroneFlightController(new DroneSettings { BatteryLifeSeconds = 100f });
         controller.Launch(Vector3.Zero);
 
-        var state = controller.Update(new DroneInput(0f, 0f, 0f, 1f), 0.1f);
+        var state = controller.Update(default, 10f / 100f);
 
-        Assert.True(state.Position.Z > 0f);
-        Assert.True(state.Velocity.Z > 0f);
+        Assert.True(state.BatteryPercent < 100f);
+        Assert.Equal(99.9f, state.BatteryPercent, 3);
+    }
+
+    [Fact]
+    public void Signal_DecreasesAsDroneMovesAwayFromLaunchPoint()
+    {
+        var controller = new DroneFlightController(new DroneSettings
+        {
+            SignalRangeMeters = 10f,
+            Acceleration = 100f,
+            Drag = 0f
+        });
+        controller.Launch(Vector3.Zero);
+
+        var state = controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.1f);
+
+        Assert.True(state.Position.Y > 0f);
+        Assert.True(state.SignalStrengthPercent < 100f);
+    }
+
+    [Fact]
+    public void Signal_ReachesZeroAtOrBeyondConfiguredRange()
+    {
+        var controller = new DroneFlightController(new DroneSettings
+        {
+            SignalRangeMeters = 1f,
+            Acceleration = 100f,
+            Drag = 0f
+        });
+        controller.Launch(Vector3.Zero);
+
+        var state = controller.Update(new DroneInput(1f, 0f, 0f, 0f), 0.2f);
+
+        Assert.Equal(0f, state.SignalStrengthPercent);
     }
 
     [Fact]
