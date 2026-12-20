@@ -13,6 +13,7 @@ public sealed record DroneSettings
     public float MinAltitude { get; init; } = 0f;
     public float BatteryLifeSeconds { get; init; } = 1200f;
     public float SignalRangeMeters { get; init; } = 300f;
+    public float AutoReturnSignalPercent { get; init; } = 20f;
 
     public void Validate()
     {
@@ -20,10 +21,12 @@ public sealed record DroneSettings
             VerticalAcceleration <= 0 || YawDegreesPerSecond <= 0 ||
             MaxTiltDegrees <= 0 || MaxTiltDegrees >= 90 ||
             MaxAltitude <= MinAltitude ||
-            BatteryLifeSeconds <= 0 || SignalRangeMeters <= 0)
+            BatteryLifeSeconds <= 0 || SignalRangeMeters <= 0 ||
+            !float.IsFinite(AutoReturnSignalPercent) ||
+            AutoReturnSignalPercent < 0f || AutoReturnSignalPercent > 100f)
         {
             throw new ArgumentOutOfRangeException(nameof(DroneSettings),
-                "Drone settings must contain positive, physically usable limits.");
+                "Drone settings must contain usable limits and percentages.");
         }
     }
 }
