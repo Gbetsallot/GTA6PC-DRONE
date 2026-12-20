@@ -19,6 +19,7 @@ public sealed class DroneFlightController
     private float _batteryPercent = 100f;
     private float _signalStrengthPercent = 100f;
     private bool _isFlying;
+    private bool _isReturning;
 
     public DroneFlightController(DroneSettings? settings = null)
     {
@@ -28,7 +29,7 @@ public sealed class DroneFlightController
 
     public DroneState State => new(
         _position, _velocity, _yawDegrees, _pitchDegrees, _rollDegrees,
-        _isFlying, _batteryPercent, _signalStrengthPercent);
+        _isFlying, _batteryPercent, _signalStrengthPercent, _isReturning);
 
     public void Launch(Vector3 startingPosition)
     {
@@ -41,6 +42,7 @@ public sealed class DroneFlightController
         _rollDegrees = 0f;
         _batteryPercent = 100f;
         _signalStrengthPercent = 100f;
+        _isReturning = false;
         _isFlying = true;
     }
 
@@ -50,6 +52,7 @@ public sealed class DroneFlightController
         _position.Z = _settings.MinAltitude;
         _pitchDegrees = 0;
         _rollDegrees = 0;
+        _isReturning = false;
         _isFlying = false;
     }
 
@@ -65,7 +68,11 @@ public sealed class DroneFlightController
         _batteryPercent = MathF.Max(0f,
             _batteryPercent - (100f / _settings.BatteryLifeSeconds) * deltaSeconds);
 
-        var input = rawInput.Clamped();
+        var distanceBeforeMovement = Vector3.Distance(_position, _ownerPosition);
+        _signalStrengthPercent = CalculateSignal(distanceBeforeMovement);
+        _isReturning = _signalStrengthPercent <= _settings.AutoReturnSignalPercent;
+
+        var input = _isReturning ? CreateReturnInput() : rawInput.Clamped();
         _yawDegrees = WrapDegrees(_yawDegrees + input.Yaw * _settings.YawDegreesPerSecond * deltaSeconds);
 
         var maxTilt = _settings.MaxTiltDegrees;
@@ -108,12 +115,31 @@ public sealed class DroneFlightController
             _velocity.Z = MathF.Min(0f, _velocity.Z);
         }
 
-        var distanceFromOwner = Vector3.Distance(_position, _ownerPosition);
-        _signalStrengthPercent = Math.Clamp(
-            100f * (1f - distanceFromOwner / _settings.SignalRangeMeters), 0f, 100f);
-
+        _signalStrengthPercent = CalculateSignal(Vector3.Distance(_position, _ownerPosition));
         return State;
     }
+
+    private DroneInput CreateReturnInput()
+    {
+        var toOwner = _ownerPosition - _position;
+        var horizontal = new Vector2(toOwner.X, toOwner.Y);
+        if (horizontal.LengthSquared() < 0.0001f)
+            return new DroneInput(0f, 0f, 0f, 0f);
+
+        var direction = Vector2.Normalize(horizontal);
+        var yawRadians = DegreesToRadians(_yawDegrees);
+        var forward = new Vector2(MathF.Sin(yawRadians), MathF.Cos(yawRadians));
+        var right = new Vector2(MathF.Cos(yawRadians), -MathF.Sin(yawRadians));
+
+        return new DroneInput(
+            Vector2.Dot(direction, forward),
+            Vector2.Dot(direction, right),
+            0f,
+            0f).Clamped();
+    }
+
+    private float CalculateSignal(float distance) =>
+        Math.Clamp(100f * (1f - distance / _settings.SignalRangeMeters), 0f, 100f);
 
     private static float DegreesToRadians(float degrees) => degrees * (MathF.PI / 180f);
     private static float WrapDegrees(float degrees) => (degrees % 360f + 360f) % 360f;
