@@ -9,6 +9,8 @@ Console.WriteLine("Left stick: forward/back and strafe | Right stick X: turn");
 Console.WriteLine("LT/L2: descend | RT/R2: ascend | Ctrl+C: exit");
 Console.WriteLine();
 Console.WriteLine("Standalone physics test only; this does not connect to GTA 6.");
+Console.WriteLine("Camera: first-person only; pose telemetry is shown while flying.");
+Console.WriteLine();
 
 var drone = new DroneFlightController();
 var wasTakeoffPressed = false;
@@ -37,6 +39,7 @@ while (true)
 
     var input = GamepadInputMapper.Map(gamepad);
     var state = drone.Update(input, 0.05f);
+    var camera = DroneFirstPersonCamera.CreateView(state);
 
     Console.WriteLine(
         $"{controllerName} | {(state.IsReturning ? "RETURNING TO OWNER" : state.IsFlying ? "FLYING" : "LANDED")} | " +
@@ -46,7 +49,11 @@ while (true)
         $"Drone: X={state.Position.X,7:F2} Y={state.Position.Y,7:F2} " +
         $"Altitude={state.Position.Z,6:F2}m " +
         $"Speed={state.Velocity.Length(),6:F2}m/s " +
-        $"Heading={state.YawDegrees,6:F1}°");
+        $"Heading={state.YawDegrees,6:F1}° | " +
+        $"FP Camera: {(camera.IsActive ? "ACTIVE" : "INACTIVE")} " +
+        $"Position=({camera.Position.X:F1}, {camera.Position.Y:F1}, {camera.Position.Z:F1}) " +
+        $"Yaw={camera.YawDegrees:F1}° Pitch={camera.PitchDegrees:F1}° " +
+        $"Roll={camera.RollDegrees:F1}° FOV={camera.FieldOfViewDegrees:F0}°");
 
     await Task.Delay(50);
 }
