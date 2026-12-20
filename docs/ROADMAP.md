@@ -8,7 +8,7 @@
 ## Milestone 1 — handling prototype
 - [ ] Add automated tests for launch, landing, input clamping, speed, and altitude limits.
 - [ ] Tune acceleration, drag, and yaw response.
-- [ ] Add battery and signal simulation.
+- [x] Add battery and signal simulation.
 
 ## Milestone 2 — controls and presentation
 - [ ] Define configurable keyboard/controller bindings.
