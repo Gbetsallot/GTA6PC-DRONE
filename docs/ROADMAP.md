@@ -13,7 +13,7 @@
 ## Milestone 2 — controls and presentation
 - [ ] Define configurable keyboard/controller bindings.
 - [ ] Prototype a camera/HUD interface independent of the game.
-- [ ] Add return-to-owner and signal-loss behavior.
+- [x] Add automatic return-to-owner behavior when signal becomes weak.
 
 ## Milestone 3 — game integration research
 - [ ] Confirm GTA VI PC availability and official/established modding options.
