@@ -3,14 +3,15 @@ using GTA6Drone.Core;
 
 Console.WriteLine("GTA 6 Drone - Xbox Controller Flight Simulator");
 Console.WriteLine("----------------------------------------------");
-Console.WriteLine("Move the sticks and use LT/RT to control the simulated drone.");
+Console.WriteLine("Press START to take off | Press BACK to land");
 Console.WriteLine("Left stick: forward/back and strafe | Right stick X: turn");
-Console.WriteLine("LT: descend | RT: ascend | Press Ctrl+C to exit.");
+Console.WriteLine("LT: descend | RT: ascend | Ctrl+C: exit");
 Console.WriteLine();
-Console.WriteLine("This is a standalone physics test; it does not connect to GTA 6.");
+Console.WriteLine("Standalone physics test only; this does not connect to GTA 6.");
 
 var drone = new DroneFlightController();
-drone.Launch(Vector3.Zero);
+var wasStartPressed = false;
+var wasBackPressed = false;
 
 while (true)
 {
@@ -22,11 +23,25 @@ while (true)
             continue;
 
         found = true;
+
+        var startPressed = (gamepad.Buttons & GamepadButtons.Start) != 0;
+        var backPressed = (gamepad.Buttons & GamepadButtons.Back) != 0;
+
+        // React only when a button is first pressed, not on every polling cycle.
+        if (startPressed && !wasStartPressed && !drone.State.IsFlying)
+            drone.Launch(Vector3.Zero);
+
+        if (backPressed && !wasBackPressed && drone.State.IsFlying)
+            drone.Land();
+
+        wasStartPressed = startPressed;
+        wasBackPressed = backPressed;
+
         var input = GamepadInputMapper.Map(gamepad);
         var state = drone.Update(input, 0.05f);
 
         Console.WriteLine(
-            $"Controller {userIndex} | " +
+            $"Controller {userIndex} | {(state.IsFlying ? "FLYING" : "LANDED")} | " +
             $"Input: pitch={input.Pitch,5:F2} roll={input.Roll,5:F2} " +
             $"yaw={input.Yaw,5:F2} throttle={input.Throttle,5:F2} | " +
             $"Drone: X={state.Position.X,7:F2} Y={state.Position.Y,7:F2} " +
