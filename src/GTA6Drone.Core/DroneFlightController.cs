@@ -12,9 +12,12 @@ public sealed class DroneFlightController
     private readonly DroneSettings _settings;
     private Vector3 _position;
     private Vector3 _velocity;
+    private Vector3 _ownerPosition;
     private float _yawDegrees;
     private float _pitchDegrees;
     private float _rollDegrees;
+    private float _batteryPercent = 100f;
+    private float _signalStrengthPercent = 100f;
     private bool _isFlying;
 
     public DroneFlightController(DroneSettings? settings = null)
@@ -24,15 +27,20 @@ public sealed class DroneFlightController
     }
 
     public DroneState State => new(
-        _position, _velocity, _yawDegrees, _pitchDegrees, _rollDegrees, _isFlying);
+        _position, _velocity, _yawDegrees, _pitchDegrees, _rollDegrees,
+        _isFlying, _batteryPercent, _signalStrengthPercent);
 
     public void Launch(Vector3 startingPosition)
     {
         _position = new Vector3(startingPosition.X, startingPosition.Y,
             Math.Clamp(startingPosition.Z, _settings.MinAltitude, _settings.MaxAltitude));
+        _ownerPosition = _position;
         _velocity = Vector3.Zero;
-        _pitchDegrees = 0;
-        _rollDegrees = 0;
+        _yawDegrees = 0f;
+        _pitchDegrees = 0f;
+        _rollDegrees = 0f;
+        _batteryPercent = 100f;
+        _signalStrengthPercent = 100f;
         _isFlying = true;
     }
 
@@ -53,6 +61,13 @@ public sealed class DroneFlightController
 
         if (!_isFlying)
             return State;
+
+        _batteryPercent = MathF.Max(0f,
+            _batteryPercent - (100f / _settings.BatteryLifeSeconds) * deltaSeconds);
+
+        var distanceFromOwner = Vector3.Distance(_position, _ownerPosition);
+        _signalStrengthPercent = Math.Clamp(
+            100f * (1f - distanceFromOwner / _settings.SignalRangeMeters), 0f, 100f);
 
         var input = rawInput.Clamped();
         _yawDegrees = WrapDegrees(_yawDegrees + input.Yaw * _settings.YawDegreesPerSecond * deltaSeconds);
