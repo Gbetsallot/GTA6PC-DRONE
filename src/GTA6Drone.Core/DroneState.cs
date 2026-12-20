@@ -11,4 +11,5 @@ public readonly record struct DroneState(
     float RollDegrees,
     bool IsFlying,
     float BatteryPercent,
-    float SignalStrengthPercent);
+    float SignalStrengthPercent,
+    bool IsReturning);
